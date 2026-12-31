@@ -1,0 +1,516 @@
+{
+  "info": {
+    "name": "Clinic Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "patientToken",
+      "value": ""
+    },
+    {
+      "key": "doctorToken",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": ""
+    },
+    {
+      "key": "doctorId",
+      "value": ""
+    },
+    {
+      "key": "appointmentId",
+      "value": ""
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Register patient",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Asha\", \"email\": \"asha@example.com\", \"password\": \"Passw0rd!\", \"role\": \"PATIENT\"}"
+        }
+      }
+    },
+    {
+      "name": "Register doctor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Ravi\", \"email\": \"ravi@example.com\", \"password\": \"Passw0rd!\", \"role\": \"DOCTOR\", \"specialization\": \"Cardiology\"}"
+        }
+      }
+    },
+    {
+      "name": "Login patient",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"asha@example.com\", \"password\": \"Passw0rd!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.token) pm.collectionVariables.set('patientToken', b.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login doctor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"ravi@example.com\", \"password\": \"Passw0rd!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.token) pm.collectionVariables.set('doctorToken', b.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Current user",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.id) pm.collectionVariables.set('patientId', b.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search doctors",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/doctors?specialization=cardio",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b[0] && b[0].id) pm.collectionVariables.set('doctorId', b[0] && b[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/patients/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"date_of_birth\": \"2000-05-20\", \"blood_group\": \"B+\", \"allergies\": \"Penicillin\"}"
+        }
+      }
+    },
+    {
+      "name": "My profile",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/patients/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    },
+    {
+      "name": "Request appointment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/appointments",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"doctor_id\": {{doctorId}}, \"appointment_date\": \"2030-01-15 10:30:00\", \"reason\": \"Chest pain\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.id) pm.collectionVariables.set('appointmentId', b.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List appointments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/appointments",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctorToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    },
+    {
+      "name": "Accept",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctorToken}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"ACCEPTED\"}"
+        }
+      }
+    },
+    {
+      "name": "Doctor views patient",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/patients/{{patientId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctorToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    },
+    {
+      "name": "Upload report (choose a file)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/reports",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "type": "text",
+              "value": "Blood test"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const b = pm.response.json();",
+              "if (b.id) pm.collectionVariables.set('reportId', b.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "My reports",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    },
+    {
+      "name": "Doctor lists reports",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/patients/{{patientId}}/reports",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctorToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    },
+    {
+      "name": "Download report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/{{reportId}}/download",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctorToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    },
+    {
+      "name": "Add note",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/notes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctorToken}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"note\": \"Rest for 3 days\"}"
+        }
+      }
+    },
+    {
+      "name": "Read notes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/notes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    },
+    {
+      "name": "Complete",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctorToken}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"COMPLETED\"}"
+        }
+      }
+    },
+    {
+      "name": "Delete report",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/reports/{{reportId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patientToken}}"
+            }
+          ]
+        },
+        "header": []
+      }
+    }
+  ]
+}

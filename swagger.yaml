@@ -1,0 +1,291 @@
+openapi: 3.0.3
+info:
+  title: Clinic Management API
+  version: 1.0.0
+servers:
+- url: http://localhost:3000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+- bearerAuth: []
+paths:
+  /api/auth/register:
+    post:
+      summary: Register (doctors also send specialization)
+      responses:
+        '201':
+          description: Success
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Ravi
+                email:
+                  type: string
+                  example: ravi@example.com
+                password:
+                  type: string
+                  example: Passw0rd!
+                role:
+                  type: string
+                  example: DOCTOR
+                specialization:
+                  type: string
+                  example: Cardiology
+  /api/auth/login:
+    post:
+      summary: Log in
+      responses:
+        '200':
+          description: Success
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: asha@example.com
+                password:
+                  type: string
+                  example: Passw0rd!
+  /api/auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+  /api/doctors:
+    get:
+      summary: Search doctors
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: specialization
+        in: query
+        schema:
+          type: string
+  /api/patients/me:
+    get:
+      summary: My profile (patient)
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+    patch:
+      summary: Update my profile
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date_of_birth:
+                  type: string
+                  example: '2000-05-20'
+                blood_group:
+                  type: string
+                  example: B+
+                allergies:
+                  type: string
+                  example: Penicillin
+  /api/patients/{patientId}:
+    get:
+      summary: Patient profile (doctor)
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: patientId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/patients/{patientId}/reports:
+    get:
+      summary: Patient reports (doctor)
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: patientId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/appointments:
+    post:
+      summary: Request appointment (patient)
+      responses:
+        '201':
+          description: Success
+        '401':
+          description: Not logged in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                doctor_id:
+                  type: integer
+                appointment_date:
+                  type: string
+                  example: '2030-01-15 10:30:00'
+                reason:
+                  type: string
+                  example: Chest pain
+    get:
+      summary: My appointments
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+  /api/appointments/{id}/status:
+    patch:
+      summary: ACCEPTED, REJECTED or COMPLETED (doctor)
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  example: ACCEPTED
+  /api/appointments/{id}/notes:
+    post:
+      summary: Add note (doctor)
+      responses:
+        '201':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                  example: Rest for 3 days
+    get:
+      summary: Read notes
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/reports:
+    post:
+      summary: Upload report (patient)
+      responses:
+        '201':
+          description: Success
+        '401':
+          description: Not logged in
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: Blood test
+                file:
+                  type: string
+                  format: binary
+    get:
+      summary: My reports (patient)
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+  /api/reports/{id}/download:
+    get:
+      summary: Download report
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/reports/{id}:
+    delete:
+      summary: Delete report (patient)
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Not logged in
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
